@@ -26,11 +26,32 @@ public class ServicioController {
     @FXML private VBox boxDiagnostico, boxReparacion;
     @FXML private HBox boxConfirmacion;
     @FXML private Label lblMensaje;
-    @FXML private void onNuevo(){ limpiar();}
+    @FXML private void onNuevo(){limpiar();}
     @FXML private void onCancelar(){limpiar();}
-    @FXML private void onEliminar(){}
-    @FXML private void onConfirmar(){}
-    @FXML private void onNo(){}
+    @FXML private void onConfirmar(){
+        ServicioTecnico seleccionado = tblServicios.getSelectionModel().getSelectedItem();
+        if(seleccionado == null){
+            return;
+        }
+        try {repository.eliminar(seleccionado.getId());
+            cargarTabla();
+            limpiar();
+            lblMensaje.setText("Servicio eliminado");
+        } catch (PersistenciaException ex) {
+            lblMensaje.setText(ex.getMessage());
+        }
+    }
+    @FXML private void onEliminar(){
+        if(tblServicios.getSelectionModel().getSelectedItem() == null){
+            lblMensaje.setText("Debe seleccionar un servicio.");
+            return;
+        }
+        mostrarConfirmacion(true);
+    }
+    @FXML private void onNo(){
+        mostrarConfirmacion(false);
+        lblMensaje.setText("Se canceló la operación-{ñ.");
+    }
     @FXML private void onGuardar(){
         ServicioTecnico seleccionado = tblServicios.getSelectionModel().getSelectedItem();
         String tipo = cmbTipo.getValue();
@@ -81,20 +102,28 @@ public class ServicioController {
 
         tblServicios.setItems(servicio);
         cmbTipo.getItems().addAll("Diagnostico", "Reparacion");
+        txtBuscar.textProperty().addListener((observable, oldValue, newValue)
+                -> cargarTabla());
+
         cargarTabla();
 
         cmbTipo.valueProperty().addListener((observable, oldValue, newValue)
                 -> mostrarCampos(newValue));
-            mostrarCampos(null);
-            boxConfirmacion.setVisible(false);
-            boxConfirmacion.setManaged(false);
+        mostrarCampos(null);
+        boxConfirmacion.setVisible(false);
+        boxConfirmacion.setManaged(false);
 
         tblServicios.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue)
                 -> cargarFormulario(newValue));
     }
 
     private void cargarTabla() {
-        servicio.setAll(repository.obtenerTodos());
+        String texto = txtBuscar.getText().trim();
+        if (texto.isBlank()) {
+            servicio.setAll(repository.obtenerTodos());
+        } else {
+            servicio.setAll(repository.buscar(texto));
+        }
     }
 
     private void mostrarCampos(String tipo) {
@@ -119,6 +148,7 @@ public class ServicioController {
         } else if(servicio instanceof Reparacion reparacion){
             txtTarifaHora.setText(reparacion.getTarifaHora().toPlainString());
         }
+        mostrarConfirmacion(false);
     }
 
     private void limpiar() {
@@ -128,5 +158,12 @@ public class ServicioController {
         txtTarifaHora.clear();
         cmbTipo.setValue(null);
         lblMensaje.setText("");
+        tblServicios.getSelectionModel().clearSelection();
+        mostrarConfirmacion(false);
+    }
+
+    private void mostrarConfirmacion(boolean mostrar){
+        boxConfirmacion.setVisible(mostrar);
+        boxConfirmacion.setManaged(mostrar);
     }
 }
