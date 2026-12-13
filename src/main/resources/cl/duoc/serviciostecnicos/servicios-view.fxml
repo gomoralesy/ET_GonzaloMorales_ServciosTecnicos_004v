@@ -12,8 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="550.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="cl.duoc.serviciostecnicos.controller.ServicioController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="550.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.serviciostecnicos.controller.ServicioController">
    <top>
       <HBox prefHeight="118.0" prefWidth="880.0" spacing="20.0" BorderPane.alignment="CENTER">
          <children>
@@ -33,6 +32,11 @@
                   <Font name="System Bold Italic" size="12.0" />
                </font>
             </Label>
+            <ComboBox fx:id="cmbFiltro" prefHeight="26.0" prefWidth="79.0">
+               <HBox.margin>
+                  <Insets top="70.0" />
+               </HBox.margin>
+            </ComboBox>
             <TextField fx:id="txtBuscar" alignment="BOTTOM_LEFT" prefHeight="26.0" prefWidth="419.0" promptText="Buscar por código o nombre...">
                <HBox.margin>
                   <Insets top="70.0" />

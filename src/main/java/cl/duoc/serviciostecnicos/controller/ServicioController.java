@@ -26,6 +26,7 @@ public class ServicioController {
     @FXML private VBox boxDiagnostico, boxReparacion;
     @FXML private HBox boxConfirmacion;
     @FXML private Label lblMensaje;
+    @FXML private ComboBox<String> cmbFiltro;
     @FXML private void onNuevo(){limpiar();}
     @FXML private void onCancelar(){limpiar();}
     @FXML private void onConfirmar(){
@@ -100,6 +101,10 @@ public class ServicioController {
         colTipo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getClass().getSimpleName()));
         colResultado.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().obtenerResultado()));
 
+        cmbFiltro.getItems().addAll("Todos","Diagnostico", "Reparacion");
+        cmbFiltro.setValue("Todos");
+        cmbFiltro.valueProperty().addListener((observable, oldValue, newValue)
+                -> {cargarTabla();});
         tblServicios.setItems(servicio);
         cmbTipo.getItems().addAll("Diagnostico", "Reparacion");
         txtBuscar.textProperty().addListener((observable, oldValue, newValue)
@@ -119,7 +124,10 @@ public class ServicioController {
 
     private void cargarTabla() {
         String texto = txtBuscar.getText().trim();
-        if (texto.isBlank()) {
+        String filtro = cmbFiltro.getValue();
+        if (!filtro.equals("Todos")) {
+            servicio.setAll(repository.buscar(texto, filtro));
+        } else if (texto.isBlank()) {
             servicio.setAll(repository.obtenerTodos());
         } else {
             servicio.setAll(repository.buscar(texto));

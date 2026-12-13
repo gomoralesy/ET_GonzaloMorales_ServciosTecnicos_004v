@@ -25,8 +25,11 @@ public class ServicioTecnicoRepository {
     public List<ServicioTecnico> buscar(String texto, String tipo) {
             return dao.buscar(texto, tipo);
     }
-    public void insertar(ServicioTecnico servicio) {dao.insertar(servicio); }
+    public void insertar(ServicioTecnico servicio) {
+            validar(servicio);
+            dao.insertar(servicio); }
     public void actualizar(ServicioTecnico servicio) {
+            validar(servicio);
             dao.actualizar(servicio);
     }
     public void eliminar(long id) {

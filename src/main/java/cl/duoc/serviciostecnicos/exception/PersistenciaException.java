@@ -1,5 +1,7 @@
 package cl.duoc.serviciostecnicos.exception;
 
+import java.sql.SQLException;
+
 public class PersistenciaException extends RuntimeException {
 
     public static final long serialVersionUID=1L;

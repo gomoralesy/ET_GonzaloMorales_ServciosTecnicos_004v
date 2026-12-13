@@ -113,7 +113,7 @@ public class SqlServicioTecnicoDAO implements ServicioTecnicoDAO {
                 throw new PersistenciaException("Error al insertar el registro");
             }
         } catch (SQLException e) {
-            throw new PersistenciaException("Error al insertar el registro", e);
+            throw traducirError(e," No se pudo crear el servicio tecnico." );
         }
     }
 
@@ -129,7 +129,7 @@ public class SqlServicioTecnicoDAO implements ServicioTecnicoDAO {
                 throw new PersistenciaException("Error al actualizar el registro");
             }
         } catch (SQLException e) {
-            throw new PersistenciaException("Error al actualizar el registro", e);
+            throw traducirError(e," No se pudo actualizar el registro.");
         }
     }
 
@@ -179,5 +179,15 @@ public class SqlServicioTecnicoDAO implements ServicioTecnicoDAO {
             sentencia.setNull(4,Types.NUMERIC);
             sentencia.setBigDecimal(5,reparacion.getTarifaHora());
         }
+    }
+
+    private PersistenciaException traducirError(SQLException e, String mensajeGeneral) {
+        String mensaje = switch (e.getErrorCode()) {
+            case 1 -> "Ya existe un servicio con ese código.";
+            case 12899 -> "Texto demasiado largo. No soportado.";
+            case 1438 -> "Número demasiado largo. No soportado.";    // número demasiado grande
+            default -> mensajeGeneral;
+        };
+        return new PersistenciaException(mensaje, e);
     }
 }
