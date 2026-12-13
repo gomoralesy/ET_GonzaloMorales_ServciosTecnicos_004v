@@ -124,6 +124,10 @@ public class ServicioController {
         } else {
             servicio.setAll(repository.buscar(texto));
         }
+
+        for (ServicioTecnico s : servicio) {
+            System.out.println(s.getCodigo()+"->"+s.obtenerResultado());
+        }
     }
 
     private void mostrarCampos(String tipo) {
