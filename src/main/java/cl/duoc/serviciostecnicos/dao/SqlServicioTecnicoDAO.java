@@ -7,22 +7,46 @@ import cl.duoc.serviciostecnicos.model.Reparacion;
 import cl.duoc.serviciostecnicos.model.ServicioTecnico;
 
 import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class SqlServicioTecnicoDAO implements ServicioTecnicoDAO {
 
+    private static final String SQL_TODOS = """
+            SELECT * FROM servicio_tecnico ORDER BY codigo
+            """;
+    private static final String SQL_INSERTAR = """
+            INSERT INTO servicio_tecnico (tipo,codigo,nombre,precio_fijo,tarifa_hora)
+                VALUES (?,?,?,?,?)
+            """;
+    private static final String SQL_ACTUALIZAR = """
+            UPDATE servicio_tecnico 
+            SET tipo=?,codigo=?,nombre=?,precio_fijo=?,tarifa_hora=? 
+            WHERE id_servicio=?
+            """;
+    private static final String SQL_ELIMINAR = """
+            DELETE FROM servicio_tecnico
+            WHERE id_servicio=?
+            """;
+    private static final String SQL_BUSCAR = """
+            SELECT * FROM servicio_tecnico
+            WHERE LOWER(codigo) LIKE ? OR LOWER(nombre) LIKE ?
+            ORDER BY codigo
+            """;
+    private static final String SQL_BUSCAR_TIPO = """
+            SELECT * FROM servicio_tecnico
+            WHERE (LOWER(codigo) LIKE ? OR LOWER(nombre) LIKE ?)
+            AND tipo=?
+            ORDER BY codigo
+            """;
+
     @Override
     public List<ServicioTecnico> obtenerTodos() {
-        String sql = "SELECT * FROM servicio_tecnico ORDER BY codigo";
         List<ServicioTecnico> lista = new ArrayList<>();
 
-        try(Connection conexion =  ConexionBD.getConnection();
-            PreparedStatement sentencia = conexion.prepareStatement(sql);
+        try(Connection conexion = ConexionBD.getConnection();
+            PreparedStatement sentencia = conexion.prepareStatement(SQL_TODOS);
             ResultSet resultado = sentencia.executeQuery()) {
 
             while (resultado.next()) {
@@ -32,6 +56,100 @@ public class SqlServicioTecnicoDAO implements ServicioTecnicoDAO {
             throw new PersistenciaException("No se cargaron los registros", e);
         }
         return lista;
+    }
+
+    @Override
+    public List<ServicioTecnico> buscar(String texto) {
+        List<ServicioTecnico> lista = new ArrayList<>();
+        String patron = "%" + texto.toLowerCase() + "%";
+
+        try(Connection conexion = ConexionBD.getConnection();
+            PreparedStatement sentencia = conexion.prepareStatement(SQL_BUSCAR)) {
+
+            sentencia.setString(1, patron);
+            sentencia.setString(2, patron);
+
+            try(ResultSet resultado = sentencia.executeQuery()){
+                while (resultado.next()) {
+                    lista.add(mapear(resultado));
+                }
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se cargaron los registros", e);
+        }
+        return lista;
+    }
+
+    @Override
+    public List<ServicioTecnico> buscar(String texto, String tipo) {
+        List<ServicioTecnico> lista = new ArrayList<>();
+        String patron = "%" + texto.toLowerCase() + "%";
+
+        try(Connection conexion = ConexionBD.getConnection();
+            PreparedStatement sentencia = conexion.prepareStatement(SQL_BUSCAR_TIPO)) {
+
+            sentencia.setString(1, patron);
+            sentencia.setString(2, patron);
+            sentencia.setString(3, tipo);
+
+            try(ResultSet resultado = sentencia.executeQuery()){
+                while (resultado.next()) {
+                    lista.add(mapear(resultado));
+                }
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se cargaron los registros", e);
+        }
+        return lista;
+    }
+
+    @Override
+    public void insertar(ServicioTecnico servicio) {
+        try(Connection conexion = ConexionBD.getConnection();
+            PreparedStatement sentencia = conexion.prepareStatement(SQL_INSERTAR)) {
+            completarDatos(sentencia, servicio);
+            int filas = sentencia.executeUpdate();
+            if (filas != 1) {
+                throw new PersistenciaException("Error al insertar el registro");
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al insertar el registro", e);
+        }
+    }
+
+    @Override
+    public void actualizar(ServicioTecnico servicio) {
+        try(Connection conexion = ConexionBD.getConnection();
+            PreparedStatement sentencia = conexion.prepareStatement(SQL_ACTUALIZAR)) {
+
+            completarDatos(sentencia, servicio);
+            sentencia.setLong(6,servicio.getId());
+            int filas = sentencia.executeUpdate();
+            if (filas != 1) {
+                throw new PersistenciaException("Error al actualizar el registro");
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al actualizar el registro", e);
+        }
+    }
+
+    @Override
+    public void eliminar(long id) {
+        if (id <= 0) {
+            throw new PersistenciaException("Error al eliminar el registro. ID invalido.");
+        }
+
+        try(Connection conexion = ConexionBD.getConnection();
+            PreparedStatement sentencia = conexion.prepareStatement(SQL_ELIMINAR)) {
+
+            sentencia.setLong(1, id);
+            int filas = sentencia.executeUpdate();
+            if (filas != 1) {
+                throw new PersistenciaException("Error al eliminar el registro. "+id+" no existe.");
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("Error al eliminar el registro", e);
+        }
     }
 
     private ServicioTecnico mapear(ResultSet resultado) throws SQLException {
@@ -49,28 +167,17 @@ public class SqlServicioTecnicoDAO implements ServicioTecnicoDAO {
         }
     }
 
-    @Override
-    public List<ServicioTecnico> buscar(String texto) {
-        return List.of();
-    }
-
-    @Override
-    public List<ServicioTecnico> buscar(String texto, String tipo) {
-        return List.of();
-    }
-
-    @Override
-    public void insertar(ServicioTecnico servicioTecnico) {
-
-    }
-
-    @Override
-    public void actualizar(ServicioTecnico servicioTecnico) {
-
-    }
-
-    @Override
-    public void eliminar(long id) {
-
+    private void completarDatos(PreparedStatement sentencia, ServicioTecnico servicio) throws SQLException {
+        sentencia.setString(2, servicio.getCodigo());
+        sentencia.setString(3, servicio.getNombre());
+        if(servicio instanceof Diagnostico diagnostico){
+            sentencia.setString(1,"Diagnostico");
+            sentencia.setBigDecimal(4,diagnostico.getPrecioFijo());
+            sentencia.setNull(5, Types.NUMERIC);
+        } else if (servicio instanceof Reparacion reparacion){
+            sentencia.setString(1,"Reparacion");
+            sentencia.setNull(4,Types.NUMERIC);
+            sentencia.setBigDecimal(5,reparacion.getTarifaHora());
+        }
     }
 }
