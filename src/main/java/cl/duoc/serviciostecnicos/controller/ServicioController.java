@@ -41,9 +41,23 @@ public class ServicioController {
         tblServicios.setItems(servicios);
         cmbTipo.getItems().addAll("Diagnostico", "Reparacion");
         cargarTabla();
+
+        cmbTipo.valueProperty().addListener((observable, oldValue, newValue) -> mostrarCampos(newValue));
+        mostrarCampos(null);
+        boxConfirmacion.setVisible(false);
+        boxConfirmacion.setManaged(false);
     }
 
     private void cargarTabla() {
         servicios.setAll(repository.obtenerTodos());
+    }
+
+    private void mostrarCampos(String tipo) {
+        boolean esDiagnostico = "Diagnostico".equals(tipo);
+        boolean esReparacion = "Reparacion".equals(tipo);
+        boxDiagnostico.setVisible(esDiagnostico);
+        boxDiagnostico.setManaged(esDiagnostico);
+        boxReparacion.setVisible(esReparacion);
+        boxReparacion.setManaged(esReparacion);
     }
 }
