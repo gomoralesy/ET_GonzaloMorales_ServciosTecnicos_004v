@@ -26,6 +26,6 @@ public class Diagnostico extends ServicioTecnico{
 
     @Override
     public String obtenerResultado() {
-        return ("$"+precioFijo+" fijo.");
+        return ("$"+precioFijo+" fijo");
     }
 }

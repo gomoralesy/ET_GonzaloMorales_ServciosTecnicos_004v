@@ -26,6 +26,6 @@ public class Reparacion extends ServicioTecnico {
 
     @Override
     public String obtenerResultado() {
-        return ("$"+tarifaHora+"/H.");
+        return ("$"+tarifaHora+"/H");
     }
 }

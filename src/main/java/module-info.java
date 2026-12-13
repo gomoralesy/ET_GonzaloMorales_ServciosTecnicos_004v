@@ -8,4 +8,6 @@ module cl.duoc.serviciostecnicos {
 
     opens cl.duoc.serviciostecnicos to javafx.fxml;
     exports cl.duoc.serviciostecnicos;
+    exports cl.duoc.serviciostecnicos.controller;
+    opens cl.duoc.serviciostecnicos.controller to javafx.fxml;
 }
