@@ -16,7 +16,7 @@
    <top>
       <HBox prefHeight="118.0" prefWidth="880.0" spacing="20.0" BorderPane.alignment="CENTER">
          <children>
-            <Label alignment="TOP_LEFT" prefHeight="28.0" prefWidth="318.0" text="SERVICIOS TÉCNICOS" textAlignment="RIGHT">
+            <Label alignment="TOP_LEFT" prefHeight="28.0" prefWidth="391.0" text="SERVICIOS TÉCNICOS" textAlignment="RIGHT">
                <font>
                   <Font name="System Bold" size="12.0" />
                </font>
@@ -32,7 +32,7 @@
                   <Font name="System Bold Italic" size="12.0" />
                </font>
             </Label>
-            <ComboBox fx:id="cmbFiltro" prefHeight="26.0" prefWidth="79.0">
+            <ComboBox fx:id="cmbFiltro" prefHeight="26.0" prefWidth="342.0">
                <HBox.margin>
                   <Insets top="70.0" />
                </HBox.margin>
